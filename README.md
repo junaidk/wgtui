@@ -6,14 +6,14 @@ them in a clean, auto-refreshing table.
 
 ```
   WireGuard · wg0    4 peers  ·  updated 0s ago
-╭───────────────┬──────────────┬────────────────────┬──────────────┬───────────────────────╮
-│ Name          │ Status       │ Endpoint           │ Handshake    │ Transfer (↓rx / ↑tx)  │
-├───────────────┼──────────────┼────────────────────┼──────────────┼───────────────────────┤
-│ bob.vandermeer│ ● online     │ 203.0.113.10:51820 │ 12s ago      │ ↓1.2 MiB ↑514.0 KiB   │
-│ alice.johnson │ ● online     │ 198.51.100.7:48123 │ 1m ago       │ ↓942.0 MiB ↑117.8 MiB │
-│ carol.smith   │ ● offline    │ 192.0.2.55:51820   │ 14m ago      │ ↓40.1 MiB ↑8.0 MiB    │
-│ dave.lee      │ ● never      │ —                  │ never        │ ↓0 B ↑0 B             │
-╰───────────────┴──────────────┴────────────────────┴──────────────┴───────────────────────╯
+╭───────────────┬───────────┬────────────────────┬─────────────────────────┬───────────┬───────────────────────╮
+│ Name          │ Status    │ Endpoint           │ Allowed IPs             │ Handshake │ Transfer (↓rx / ↑tx)  │
+├───────────────┼───────────┼────────────────────┼─────────────────────────┼───────────┼───────────────────────┤
+│ bob.vandermeer│ ● online  │ 203.0.113.10:51820 │ 10.0.0.2/32             │ 12s ago   │ ↓1.2 MiB ↑514.0 KiB   │
+│ alice.johnson │ ● online  │ 198.51.100.7:48123 │ 10.0.0.3/32, 10.0.0.4/32│ 1m ago    │ ↓942.0 MiB ↑117.8 MiB │
+│ carol.smith   │ ● offline │ 192.0.2.55:51820   │ 10.0.0.5/32             │ 14m ago   │ ↓40.1 MiB ↑8.0 MiB    │
+│ dave.lee      │ ● never   │ —                  │ 10.0.0.6/32             │ never     │ ↓0 B ↑0 B             │
+╰───────────────┴───────────┴────────────────────┴─────────────────────────┴───────────┴───────────────────────╯
 r refresh · q quit
 ```
 
@@ -81,6 +81,7 @@ The table also auto-refreshes every 2 seconds.
   minutes, `● offline` (amber) otherwise, `● never` (grey) if the peer has never
   connected.
 - **Endpoint** — the peer's remote `ip:port`.
+- **Allowed IPs** — the peer's configured allowed IP ranges (comma-separated).
 - **Handshake** — relative age of the latest handshake.
 - **Transfer** — bytes received (↓) and sent (↑), human-readable.
 

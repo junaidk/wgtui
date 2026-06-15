@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
@@ -13,13 +14,14 @@ const (
 	colName = iota
 	colStatus
 	colEndpoint
+	colAllowedIPs
 	colHandshake
 	colTransfer
 )
 
 // headers returns the table header labels, ordered by column index.
 func headers() []string {
-	return []string{"Name", "Status", "Endpoint", "Handshake", "Transfer (↓rx / ↑tx)"}
+	return []string{"Name", "Status", "Endpoint", "Allowed IPs", "Handshake", "Transfer (↓rx / ↑tx)"}
 }
 
 // peerRow renders a peer as plain-text cells, ordered to match headers().
@@ -30,6 +32,7 @@ func peerRow(p wg.Peer, now time.Time) []string {
 		nameCell(p),
 		statusText(p.Status(now)),
 		endpointCell(p.Endpoint),
+		allowedIPsCell(p.AllowedIPs),
 		formatHandshake(p.LatestHandshake, now),
 		fmt.Sprintf("↓%s ↑%s", formatBytes(p.RxBytes), formatBytes(p.TxBytes)),
 	}
@@ -52,6 +55,13 @@ func endpointCell(endpoint string) string {
 		return "—"
 	}
 	return endpoint
+}
+
+func allowedIPsCell(ips []string) string {
+	if len(ips) == 0 {
+		return "—"
+	}
+	return strings.Join(ips, ", ")
 }
 
 // statusText is the plain-text status label. The marker glyph is identical for

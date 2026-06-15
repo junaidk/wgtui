@@ -51,22 +51,26 @@ func TestPeerRow(t *testing.T) {
 	p := wg.Peer{
 		Name:            "bob.vandermeer",
 		Endpoint:        "203.0.113.10:51820",
+		AllowedIPs:      []string{"10.0.0.2/32", "10.0.0.3/32"},
 		LatestHandshake: now.Add(-10 * time.Second),
 		RxBytes:         1258291,
 		TxBytes:         524288,
 	}
 	row := peerRow(p, now)
-	if row[0] != "bob.vandermeer" {
-		t.Errorf("name cell = %q", row[0])
+	if row[colName] != "bob.vandermeer" {
+		t.Errorf("name cell = %q", row[colName])
 	}
-	if row[2] != "203.0.113.10:51820" {
-		t.Errorf("endpoint cell = %q", row[2])
+	if row[colEndpoint] != "203.0.113.10:51820" {
+		t.Errorf("endpoint cell = %q", row[colEndpoint])
 	}
-	if row[3] != "10s ago" {
-		t.Errorf("handshake cell = %q", row[3])
+	if row[colAllowedIPs] != "10.0.0.2/32, 10.0.0.3/32" {
+		t.Errorf("allowed IPs cell = %q", row[colAllowedIPs])
 	}
-	if row[4] != "↓1.2 MiB ↑512.0 KiB" {
-		t.Errorf("transfer cell = %q", row[4])
+	if row[colHandshake] != "10s ago" {
+		t.Errorf("handshake cell = %q", row[colHandshake])
+	}
+	if row[colTransfer] != "↓1.2 MiB ↑512.0 KiB" {
+		t.Errorf("transfer cell = %q", row[colTransfer])
 	}
 }
 
@@ -74,13 +78,16 @@ func TestPeerRowUnnamedAndNever(t *testing.T) {
 	now := time.Unix(1_700_000_000, 0)
 	p := wg.Peer{PublicKey: "aB1cD2eF3gH4=", Endpoint: ""}
 	row := peerRow(p, now)
-	if row[0] == "" {
+	if row[colName] == "" {
 		t.Errorf("unnamed peer should fall back to a key label, got empty")
 	}
-	if row[2] != "—" {
-		t.Errorf("empty endpoint should render as dash, got %q", row[2])
+	if row[colEndpoint] != "—" {
+		t.Errorf("empty endpoint should render as dash, got %q", row[colEndpoint])
 	}
-	if row[3] != "never" {
-		t.Errorf("zero handshake should render never, got %q", row[3])
+	if row[colAllowedIPs] != "—" {
+		t.Errorf("empty allowed IPs should render as dash, got %q", row[colAllowedIPs])
+	}
+	if row[colHandshake] != "never" {
+		t.Errorf("zero handshake should render never, got %q", row[colHandshake])
 	}
 }

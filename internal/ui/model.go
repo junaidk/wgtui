@@ -131,6 +131,7 @@ func (m Model) renderTable(now time.Time) string {
 		Headers(headers()...).
 		Rows(rows...).
 		Width(m.width).
+		Wrap(false).
 		StyleFunc(func(row, col int) lipgloss.Style {
 			if row == table.HeaderRow {
 				return headerStyle
