@@ -5,17 +5,19 @@ names from your config file with live runtime stats from `wg show`, and presents
 them in a clean, auto-refreshing table.
 
 ```
-  WireGuard · wg0     4 peers  ·  updated 0s ago
-╭───────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Name                Status        Endpoint                Handshake     Transfer (↓rx / ↑tx)  │
-│────────────────────────────────────────────────────────────────────────────────────── ────────│
-│ bob.vandermeer      ● online      203.0.113.10:51820      12s ago       ↓1.2 MiB ↑514.0 KiB   │
-│ alice.johnson       ● online      198.51.100.7:48123      1m ago        ↓942.0 MiB ↑117.8 MiB │
-│ carol.smith         ○ offline     192.0.2.55:51820        14m ago       ↓40.1 MiB ↑8.0 MiB    │
-│ dave.lee            · never       —                       never         ↓0 B ↑0 B             │
-╰───────────────────────────────────────────────────────────────────────────────────────────────╯
-↑/↓ navigate · r refresh · q quit
+  WireGuard · wg0    4 peers  ·  updated 0s ago
+╭───────────────┬──────────────┬────────────────────┬──────────────┬───────────────────────╮
+│ Name          │ Status       │ Endpoint           │ Handshake    │ Transfer (↓rx / ↑tx)  │
+├───────────────┼──────────────┼────────────────────┼──────────────┼───────────────────────┤
+│ bob.vandermeer│ ● online     │ 203.0.113.10:51820 │ 12s ago      │ ↓1.2 MiB ↑514.0 KiB   │
+│ alice.johnson │ ● online     │ 198.51.100.7:48123 │ 1m ago       │ ↓942.0 MiB ↑117.8 MiB │
+│ carol.smith   │ ● offline    │ 192.0.2.55:51820   │ 14m ago      │ ↓40.1 MiB ↑8.0 MiB    │
+│ dave.lee      │ ● never      │ —                  │ never        │ ↓0 B ↑0 B             │
+╰───────────────┴──────────────┴────────────────────┴──────────────┴───────────────────────╯
+r refresh · q quit
 ```
+
+The `● online` / `● offline` / `● never` markers are colored green / amber / grey.
 
 ## Why
 
@@ -66,7 +68,6 @@ sudo wgtui -i wg0
 
 | Key            | Action          |
 | -------------- | --------------- |
-| `↑` / `↓`      | Navigate rows   |
 | `r`            | Refresh now     |
 | `q` / `Ctrl+C` | Quit            |
 
@@ -76,8 +77,9 @@ The table also auto-refreshes every 2 seconds.
 
 - **Name** — from the `# name` comment in the config (falls back to a short
   public-key prefix if unnamed).
-- **Status** — `● online` if a handshake occurred within the last 3 minutes,
-  `○ offline` otherwise, `· never` if the peer has never connected.
+- **Status** — `● online` (green) if a handshake occurred within the last 3
+  minutes, `● offline` (amber) otherwise, `● never` (grey) if the peer has never
+  connected.
 - **Endpoint** — the peer's remote `ip:port`.
 - **Handshake** — relative age of the latest handshake.
 - **Transfer** — bytes received (↓) and sent (↑), human-readable.
@@ -101,7 +103,8 @@ internal/ui/       Bubble Tea model, columns, Lipgloss theme
 testdata/          sample config + dump fixtures
 ```
 
-Built with the [Charm](https://charm.sh) stack: Bubble Tea, Bubbles, Lipgloss.
+Built with the [Charm](https://charm.sh) stack: Bubble Tea (event loop) and
+Lipgloss + lipgloss/table (rendering).
 
 ## Development
 

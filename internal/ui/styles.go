@@ -1,9 +1,6 @@
 package ui
 
-import (
-	"github.com/charmbracelet/bubbles/table"
-	"github.com/charmbracelet/lipgloss"
-)
+import "github.com/charmbracelet/lipgloss"
 
 // Color palette for the TUI.
 var (
@@ -31,23 +28,8 @@ var (
 
 	helpStyle = lipgloss.NewStyle().Foreground(colorMuted)
 
-	borderStyle = lipgloss.NewStyle().
-			Border(lipgloss.RoundedBorder()).
-			BorderForeground(colorAccent)
+	// Table cell styling for lipgloss/table.
+	cellStyle   = lipgloss.NewStyle().Padding(0, 1)
+	headerStyle = cellStyle.Foreground(colorAccent).Bold(true)
+	borderStyle = lipgloss.NewStyle().Foreground(colorAccent)
 )
-
-// tableStyles returns the styling for the bubbles table component.
-func tableStyles() table.Styles {
-	s := table.DefaultStyles()
-	s.Header = s.Header.
-		Foreground(colorAccent).
-		BorderStyle(lipgloss.NormalBorder()).
-		BorderForeground(colorAccent).
-		BorderBottom(true).
-		Bold(true)
-	s.Selected = s.Selected.
-		Foreground(lipgloss.Color("#FFFFFF")).
-		Background(colorAccent).
-		Bold(false)
-	return s
-}

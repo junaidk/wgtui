@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/charmbracelet/bubbles/table"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/lipgloss/table"
 	"wgtui/internal/wg"
 )
 
@@ -17,6 +17,10 @@ const refreshInterval = 2 * time.Second
 
 // fetchTimeout bounds a single provider call.
 const fetchTimeout = 5 * time.Second
+
+// chromeHeight is the number of lines used by the header, help, and table
+// border, reserved when sizing the table to the terminal.
+const chromeHeight = 6
 
 // Messages exchanged inside the Bubble Tea loop.
 type (
@@ -31,7 +35,6 @@ type (
 type Model struct {
 	provider   wg.Provider
 	iface      string
-	table      table.Model
 	peers      []wg.Peer
 	err        error
 	lastUpdate time.Time
@@ -41,13 +44,7 @@ type Model struct {
 
 // New builds a Model bound to a provider and interface.
 func New(provider wg.Provider, iface string) Model {
-	t := table.New(
-		table.WithColumns(columns()),
-		table.WithFocused(true),
-		table.WithHeight(12),
-	)
-	t.SetStyles(tableStyles())
-	return Model{provider: provider, iface: iface, table: t}
+	return Model{provider: provider, iface: iface, width: 92, height: 20}
 }
 
 // Init starts the first fetch and the refresh ticker.
@@ -60,7 +57,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
-		m.resizeTable()
 		return m, nil
 
 	case tea.KeyMsg:
@@ -82,15 +78,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.err = nil
 			m.peers = msg.peers
-			m.refreshRows()
 		}
 		return m, nil
 	}
 
-	// Delegate remaining messages (e.g. navigation keys) to the table.
-	var cmd tea.Cmd
-	m.table, cmd = m.table.Update(msg)
-	return m, cmd
+	return m, nil
 }
 
 // View renders the full screen.
@@ -102,20 +94,19 @@ func (m Model) View() string {
 	if !m.lastUpdate.IsZero() {
 		updated = "updated " + formatHandshake(m.lastUpdate, now)
 	}
-	count := fmt.Sprintf("%d peers", len(m.peers))
 	header := lipgloss.JoinHorizontal(
 		lipgloss.Center,
 		title,
-		metaStyle.Render(fmt.Sprintf("  %s  ·  %s", count, updated)),
+		metaStyle.Render(fmt.Sprintf("  %d peers  ·  %s", len(m.peers), updated)),
 	)
 
-	body := borderStyle.Render(m.table.View())
+	body := m.renderTable(now)
 
 	status := ""
 	if m.err != nil {
 		status = errorStyle.Render("⚠ " + m.err.Error())
 	}
-	help := helpStyle.Render("↑/↓ navigate · r refresh · q quit")
+	help := helpStyle.Render("r refresh · q quit")
 
 	parts := []string{header, body}
 	if status != "" {
@@ -125,25 +116,35 @@ func (m Model) View() string {
 	return lipgloss.JoinVertical(lipgloss.Left, parts...) + "\n"
 }
 
-// refreshRows rebuilds table rows from the current peers.
-func (m *Model) refreshRows() {
-	now := time.Now()
-	rows := make([]table.Row, 0, len(m.peers))
-	for _, p := range m.peers {
+// renderTable builds the peer table with per-status color via StyleFunc.
+func (m Model) renderTable(now time.Time) string {
+	peers := m.peers
+
+	rows := make([][]string, 0, len(peers))
+	for _, p := range peers {
 		rows = append(rows, peerRow(p, now))
 	}
-	m.table.SetRows(rows)
-}
 
-// resizeTable adapts the table to the terminal size, distributing extra width
-// to the flexible columns (Name, Endpoint).
-func (m *Model) resizeTable() {
-	if m.width <= 0 {
-		return
+	t := table.New().
+		Border(lipgloss.RoundedBorder()).
+		BorderStyle(borderStyle).
+		Headers(headers()...).
+		Rows(rows...).
+		Width(m.width).
+		StyleFunc(func(row, col int) lipgloss.Style {
+			if row == table.HeaderRow {
+				return headerStyle
+			}
+			if col == colStatus && row >= 0 && row < len(peers) {
+				return statusStyle(peers[row].Status(now)).Padding(0, 1)
+			}
+			return cellStyle
+		})
+
+	if h := m.height - chromeHeight; h > 0 {
+		t = t.Height(h)
 	}
-	if m.height > 6 {
-		m.table.SetHeight(m.height - 6)
-	}
+	return t.Render()
 }
 
 // fetch returns a command that loads peers from the provider.

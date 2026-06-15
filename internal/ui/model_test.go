@@ -23,8 +23,9 @@ func TestUpdatePeersMsgPopulatesRows(t *testing.T) {
 	if len(m.peers) != 2 {
 		t.Fatalf("got %d peers, want 2", len(m.peers))
 	}
-	if got := len(m.table.Rows()); got != 2 {
-		t.Errorf("table has %d rows, want 2", got)
+	view := m.View()
+	if !strings.Contains(view, "bob") || !strings.Contains(view, "alice") {
+		t.Errorf("rendered table should contain both peers, got:\n%s", view)
 	}
 	if m.err != nil {
 		t.Errorf("unexpected error: %v", m.err)

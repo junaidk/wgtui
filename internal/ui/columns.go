@@ -4,27 +4,31 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/charmbracelet/bubbles/table"
+	"github.com/charmbracelet/lipgloss"
 	"wgtui/internal/wg"
 )
 
-// columns defines the table layout. Widths are tuned for a typical terminal and
-// are adjusted to fill the available width at render time.
-func columns() []table.Column {
-	return []table.Column{
-		{Title: "Name", Width: 18},
-		{Title: "Status", Width: 12},
-		{Title: "Endpoint", Width: 22},
-		{Title: "Handshake", Width: 12},
-		{Title: "Transfer (↓rx / ↑tx)", Width: 24},
-	}
+// Column indices, shared by header/row builders and the table StyleFunc.
+const (
+	colName = iota
+	colStatus
+	colEndpoint
+	colHandshake
+	colTransfer
+)
+
+// headers returns the table header labels, ordered by column index.
+func headers() []string {
+	return []string{"Name", "Status", "Endpoint", "Handshake", "Transfer (↓rx / ↑tx)"}
 }
 
-// peerRow renders a peer as a table row, ordered to match columns().
-func peerRow(p wg.Peer, now time.Time) table.Row {
-	return table.Row{
+// peerRow renders a peer as plain-text cells, ordered to match headers().
+// Color is applied separately by the table StyleFunc so that cell truncation
+// stays correct.
+func peerRow(p wg.Peer, now time.Time) []string {
+	return []string{
 		nameCell(p),
-		statusCell(p.Status(now)),
+		statusText(p.Status(now)),
 		endpointCell(p.Endpoint),
 		formatHandshake(p.LatestHandshake, now),
 		fmt.Sprintf("↓%s ↑%s", formatBytes(p.RxBytes), formatBytes(p.TxBytes)),
@@ -50,16 +54,30 @@ func endpointCell(endpoint string) string {
 	return endpoint
 }
 
-func statusCell(s wg.Status) string {
-	// Use one consistent marker glyph for every state so the cells align; color
-	// and the text label distinguish them.
+// statusText is the plain-text status label. The marker glyph is identical for
+// every state so the column aligns; color (applied via statusStyle) and the
+// word distinguish them.
+func statusText(s wg.Status) string {
 	switch s {
 	case wg.StatusOnline:
-		return onlineStyle.Render("● online")
+		return "● online"
 	case wg.StatusOffline:
-		return offlineStyle.Render("● offline")
+		return "● offline"
 	default:
-		return neverStyle.Render("● never")
+		return "● never"
+	}
+}
+
+// statusStyle returns the color style for a status, applied by the table's
+// StyleFunc.
+func statusStyle(s wg.Status) lipgloss.Style {
+	switch s {
+	case wg.StatusOnline:
+		return onlineStyle
+	case wg.StatusOffline:
+		return offlineStyle
+	default:
+		return neverStyle
 	}
 }
 
